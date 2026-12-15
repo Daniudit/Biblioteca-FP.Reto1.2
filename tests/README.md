@@ -18,3 +18,15 @@ Ejecutar las pruebas automatizadas indicadas en el README principal. No requiere
 | T10 | Salir y reiniciar | Se restaura el catálogo inicial (no hay persistencia). |
 
 Para cada nueva Milestone, añadir casos de prueba y registrar resultados esperados, obtenidos y PASS/FAIL.
+# Biblioteca-FP v1.1 — Reto 1.2
+
+| Opción | Acción |
+|---|---|
+| 1 | Listar libros, ID, título, autor, estado y reservas en espera. |
+| 2 | Añadir un libro con título y autor. |
+| 3 | Prestar un libro disponible indicando ID y prestatario. |
+| 4 | Devolver un libro prestado indicando ID. Si tiene reservas, se presta al primero de la lista. |
+| 5 | Eliminar un libro disponible por ID. |
+| 6 | Reservar un libro prestado (lista de espera). |
+| 7 | Ver la lista de espera de un libro. |
+| 0 | Salir. |
