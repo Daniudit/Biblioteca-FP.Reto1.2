@@ -10,8 +10,8 @@ public class Main {
         biblioteca.agregar("La metamorfosis", "Franz Kafka");
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
-                System.out.println("\n=== Biblioteca-FP v1.1 ===");
-                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro prestado\n7. Ver lista de espera\n0. Salir");
+                System.out.println("\n=== Biblioteca-FP v1.2 ===");
+                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro prestado\n7. Ver lista de espera\n8. Ver préstamos de un socio\n0. Salir");
                 System.out.print("Opción: ");
                 if (!entrada.hasNextLine()) return;
                 String opcion = entrada.nextLine().strip();
@@ -35,7 +35,13 @@ public class Main {
                         case "3" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             String persona = leer(entrada, "Nombre del prestatario: ");
-                            System.out.println(biblioteca.prestar(id, persona) ? "Préstamo registrado." : "Libro inexistente o no disponible.");
+                            if (biblioteca.prestar(id, persona)) {
+                                System.out.println("Préstamo registrado.");
+                            } else if (!biblioteca.puedePedirPrestado(persona)) {
+                                System.out.println("El socio ya tiene " + Biblioteca.MAX_PRESTAMOS + " libros prestados. Debe devolver alguno.");
+                            } else {
+                                System.out.println("Libro inexistente o no disponible.");
+                            }
                         }
                         case "4" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
@@ -65,6 +71,11 @@ public class Main {
                             var lista = biblioteca.reservasDe(id);
                             if (lista.isEmpty()) System.out.println("No hay reservas para ese libro.");
                             for (int i = 0; i < lista.size(); i++) System.out.println((i + 1) + ". " + lista.get(i));
+                        }
+                        case "8" -> {
+                            String persona = leer(entrada, "Nombre del socio: ");
+                            System.out.println(persona.strip() + " tiene " + biblioteca.prestamosDe(persona)
+                                    + " de " + Biblioteca.MAX_PRESTAMOS + " préstamos permitidos.");
                         }
                         case "0" -> { System.out.println("Hasta pronto."); return; }
                         default -> System.out.println("Opción no válida.");
