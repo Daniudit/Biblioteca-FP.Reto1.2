@@ -52,6 +52,22 @@ public class BibliotecaTest {
         l.reservar(4, "Marta");
         comprobar(l.devolver(4) && "Marta".equals(l.listar().get(3).prestatario()), "L07 La reserva salta al socio que no está en el límite");
 
+        // v1.3 - Estadísticas de la biblioteca
+        Biblioteca e = new Biblioteca();
+        Libro e1 = e.agregar("Libro E1", "Autor");
+        Libro e2 = e.agregar("Libro E2", "Autor");
+        e.agregar("Libro E3", "Autor");
+        comprobar(e.totalDisponibles() == 3 && e.totalPrestados() == 0, "E01 Recuento inicial");
+        comprobar(e.masPrestados(3).isEmpty(), "E02 Sin préstamos el ranking está vacío");
+        e.prestar(e1.id(), "Ana");
+        e.prestar(e2.id(), "Luis");
+        comprobar(e.totalDisponibles() == 1 && e.totalPrestados() == 2, "E03 Recuento tras prestar");
+        e.devolver(e2.id());
+        e.prestar(e2.id(), "Marta");
+        comprobar(e.vecesPrestado(e2.id()) == 2 && e.vecesPrestado(e1.id()) == 1, "E04 Contar veces prestado");
+        comprobar(e.masPrestados(3).get(0).id() == e2.id() && e.masPrestados(3).size() == 2, "E05 Ranking ordenado");
+        comprobar(e.masPrestados(1).size() == 1, "E06 Limitar el tamaño del ranking");
+
         System.out.println(pruebas + " pruebas superadas.");
     }
 }
