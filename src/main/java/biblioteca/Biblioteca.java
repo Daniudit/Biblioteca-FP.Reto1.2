@@ -10,6 +10,9 @@ import java.util.Map;
 
 /** Lógica de negocio del catálogo, los préstamos y las reservas. */
 public class Biblioteca {
+    /** Número máximo de libros que un socio puede tener prestados a la vez. */
+    public static final int MAX_PRESTAMOS = 3;
+
     private final Map<Integer, Libro> libros = new LinkedHashMap<>();
     private final Map<Integer, Deque<String>> reservas = new HashMap<>();
     private int siguienteId = 1;
@@ -26,21 +29,46 @@ public class Biblioteca {
 
     public boolean prestar(int id, String persona) {
         Libro libro = libros.get(id);
+        String nombre = validar(persona);
         if (libro == null || !libro.disponible()) return false;
-        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), validar(persona)));
+        if (!puedePedirPrestado(nombre)) return false;
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), nombre));
         return true;
+    }
+
+    /** Número de libros que tiene prestados ahora mismo un socio. */
+    public int prestamosDe(String persona) {
+        String nombre = validar(persona);
+        int total = 0;
+        for (Libro libro : libros.values()) {
+            if (!libro.disponible() && libro.prestatario().equalsIgnoreCase(nombre)) total++;
+        }
+        return total;
+    }
+
+    /** Indica si el socio todavía no ha llegado al límite de préstamos. */
+    public boolean puedePedirPrestado(String persona) {
+        return prestamosDe(persona) < MAX_PRESTAMOS;
     }
 
     /**
      * Devuelve un libro. Si tiene reservas, se presta automáticamente
-     * al primer socio de la lista de espera.
+     * al primer socio de la lista de espera que no haya llegado al límite.
      */
     public boolean devolver(int id) {
         Libro libro = libros.get(id);
         if (libro == null || libro.disponible()) return false;
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), null));
         Deque<String> cola = reservas.get(id);
-        String siguiente = (cola == null) ? null : cola.pollFirst();
-        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), siguiente));
+        if (cola != null) {
+            for (String socio : new ArrayList<>(cola)) {
+                if (puedePedirPrestado(socio)) {
+                    cola.remove(socio);
+                    libros.put(id, new Libro(id, libro.titulo(), libro.autor(), socio));
+                    break;
+                }
+            }
+        }
         return true;
     }
 
