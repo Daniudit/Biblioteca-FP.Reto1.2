@@ -26,6 +26,19 @@ public class BibliotecaTest {
         boolean invalido = false;
         try { b.agregar(" ", "Autor"); } catch (IllegalArgumentException ex) { invalido = true; }
         comprobar(invalido && b.listar().size() == 1, "Validación de título vacío");
+        // v1.1 - Lista de espera de reservas
+        Biblioteca r = new Biblioteca();
+        Libro libro = r.agregar("Libro R", "Autor R");
+        comprobar(!r.reservar(libro.id(), "Luis"), "R01 No reservar un libro disponible");
+        r.prestar(libro.id(), "Ana");
+        comprobar(r.reservar(libro.id(), "Luis") && r.reservar(libro.id(), "Marta"), "R02 Reservar un libro prestado");
+        comprobar(!r.reservar(libro.id(), "luis"), "R03 No repetir socio en la lista");
+        comprobar(!r.reservar(libro.id(), "Ana"), "R04 El prestatario no puede reservar su libro");
+        comprobar(r.reservasDe(libro.id()).equals(java.util.List.of("Luis", "Marta")), "R05 Orden de llegada");
+        comprobar(r.devolver(libro.id()) && "Luis".equals(r.listar().get(0).prestatario()), "R06 Al devolver se presta al primero de la lista");
+        comprobar(r.reservasDe(libro.id()).equals(java.util.List.of("Marta")), "R07 La lista avanza tras la devolución");
+        comprobar(!r.reservar(999, "Ana"), "R08 No reservar un ID inexistente");
+
         System.out.println(pruebas + " pruebas superadas.");
     }
 }
