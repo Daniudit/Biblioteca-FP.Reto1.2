@@ -6,7 +6,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Biblioteca biblioteca = new Biblioteca();
-        biblioteca.agregar("Don Quijote de la Mancha", "Miguel de Cervantes");
+        biblioteca.agregar("Don Quijote de la Mancha....", "Miguel de Cervantes");
         biblioteca.agregar("La metamorfosis", "Franz Kafka");
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
@@ -81,5 +81,7 @@ public class Main {
     private static String leer(Scanner entrada, String mensaje) {
         System.out.print(mensaje);
         return entrada.nextLine();
+       
+
     }
 }
