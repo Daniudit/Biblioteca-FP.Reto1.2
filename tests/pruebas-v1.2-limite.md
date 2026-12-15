@@ -13,3 +13,18 @@ Issue: #6 · Milestone: v1.2
 | L05 | Prestar ese libro a Luis | Préstamo registrado |
 | L06 | Ana devuelve uno y pide otro (escrito “ana”) | Préstamo registrado |
 | L07 | Devolver libro reservado por Ana (en el límite) y Marta | Pasa a Marta |
+
+## Resultados
+
+| ID | Resultado obtenido | Estado |
+|---|---|---|
+| L01 | 0 | PASS |
+| L02 | 3 préstamos registrados | PASS |
+| L03 | 3 | PASS |
+| L04 | Rechazado | PASS |
+| L05 | Préstamo registrado | PASS |
+| L06 | Préstamo registrado | PASS |
+| L07 | Prestado a Marta | PASS |
+
+## Evidencias
+Ejecución de `java -cp out BibliotecaTest`: 25 pruebas superadas (18 anteriores + 7 del límite).
