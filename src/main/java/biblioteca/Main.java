@@ -10,8 +10,8 @@ public class Main {
         biblioteca.agregar("La metamorfosis", "Franz Kafka");
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
-                System.out.println("\n=== Biblioteca-FP v1.2 ===");
-                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro prestado\n7. Ver lista de espera\n8. Ver préstamos de un socio\n0. Salir");
+                System.out.println("\n=== Biblioteca-FP v1.3 ===");
+                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro prestado\n7. Ver lista de espera\n8. Ver préstamos de un socio\n9. Ver estadísticas\n0. Salir");
                 System.out.print("Opción: ");
                 if (!entrada.hasNextLine()) return;
                 String opcion = entrada.nextLine().strip();
@@ -76,6 +76,18 @@ public class Main {
                             String persona = leer(entrada, "Nombre del socio: ");
                             System.out.println(persona.strip() + " tiene " + biblioteca.prestamosDe(persona)
                                     + " de " + Biblioteca.MAX_PRESTAMOS + " préstamos permitidos.");
+                        }
+                        case "9" -> {
+                            System.out.println("Libros en el catálogo: " + biblioteca.listar().size());
+                            System.out.println("Disponibles: " + biblioteca.totalDisponibles());
+                            System.out.println("Prestados: " + biblioteca.totalPrestados());
+                            System.out.println("Top 3 más prestados:");
+                            var top = biblioteca.masPrestados(3);
+                            if (top.isEmpty()) System.out.println("  Todavía no se ha prestado ningún libro.");
+                            for (int i = 0; i < top.size(); i++) {
+                                Libro libro = top.get(i);
+                                System.out.printf("  %d. %s (%d veces)%n", i + 1, libro.titulo(), biblioteca.vecesPrestado(libro.id()));
+                            }
                         }
                         case "0" -> { System.out.println("Hasta pronto."); return; }
                         default -> System.out.println("Opción no válida.");
