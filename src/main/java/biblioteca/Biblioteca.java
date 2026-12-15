@@ -15,6 +15,7 @@ public class Biblioteca {
 
     private final Map<Integer, Libro> libros = new LinkedHashMap<>();
     private final Map<Integer, Deque<String>> reservas = new HashMap<>();
+    private final Map<Integer, Integer> vecesPrestado = new HashMap<>();
     private int siguienteId = 1;
 
     public Libro agregar(String titulo, String autor) {
@@ -33,6 +34,7 @@ public class Biblioteca {
         if (libro == null || !libro.disponible()) return false;
         if (!puedePedirPrestado(nombre)) return false;
         libros.put(id, new Libro(id, libro.titulo(), libro.autor(), nombre));
+        vecesPrestado.merge(id, 1, Integer::sum);
         return true;
     }
 
@@ -65,6 +67,7 @@ public class Biblioteca {
                 if (puedePedirPrestado(socio)) {
                     cola.remove(socio);
                     libros.put(id, new Libro(id, libro.titulo(), libro.autor(), socio));
+                    vecesPrestado.merge(id, 1, Integer::sum);
                     break;
                 }
             }
@@ -77,6 +80,7 @@ public class Biblioteca {
         if (libro == null || !libro.disponible()) return false;
         libros.remove(id);
         reservas.remove(id);
+        vecesPrestado.remove(id);
         return true;
     }
 
@@ -102,6 +106,35 @@ public class Biblioteca {
     public List<String> reservasDe(int id) {
         Deque<String> cola = reservas.get(id);
         return (cola == null) ? new ArrayList<>() : new ArrayList<>(cola);
+    }
+
+    /** Número de libros disponibles en el catálogo. */
+    public int totalDisponibles() {
+        int total = 0;
+        for (Libro libro : libros.values()) {
+            if (libro.disponible()) total++;
+        }
+        return total;
+    }
+
+    /** Número de libros prestados ahora mismo. */
+    public int totalPrestados() {
+        return libros.size() - totalDisponibles();
+    }
+
+    /** Veces que se ha prestado un libro desde que arrancó el programa. */
+    public int vecesPrestado(int id) {
+        return vecesPrestado.getOrDefault(id, 0);
+    }
+
+    /** Los n libros más prestados (solo los que se han prestado alguna vez), de más a menos. */
+    public List<Libro> masPrestados(int n) {
+        List<Libro> ranking = new ArrayList<>();
+        for (Libro libro : libros.values()) {
+            if (vecesPrestado(libro.id()) > 0) ranking.add(libro);
+        }
+        ranking.sort((a, b) -> vecesPrestado(b.id()) - vecesPrestado(a.id()));
+        return ranking.subList(0, Math.min(n, ranking.size()));
     }
 
     private static String validar(String texto) {
